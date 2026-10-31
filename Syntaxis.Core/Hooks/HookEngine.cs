@@ -1,22 +1,23 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Autofac;
 using Microsoft.Extensions.Logging;
 using Syntaxis.Core.Enumerations;
 using Syntaxis.Core.Hooks.Interfaces;
+using System.Collections;
 
 namespace Syntaxis.Core.Hooks;
 
 /// <summary>
 /// Defines a hook engine that resolves and executes hooks.
 /// </summary>
-/// <param name="serviceProvider">The service provider used to resolve hooks and their dependencies.</param>
+/// <param name="scope">The service lifetime scope used to resolve hooks and their dependencies.</param>
 /// <param name="logger">The logger used to log hook execution errors.</param>
 /// <param name="filters">A collection of filters used to determine if a hook subscriber is valid for the current engine state.</param>
-public class HookEngine(IServiceProvider serviceProvider, ILogger<IHookEngine> logger, IEnumerable<IHookFilter> filters) : IHookEngine
+public class HookEngine(ILifetimeScope scope, ILogger<IHookEngine> logger, IEnumerable<IHookFilter> filters) : IHookEngine
 {
     /// <summary>
-    /// The service provider used to resolve hooks and their dependencies.
+    /// The service lifetime scope used to resolve hooks and their dependencies.
     /// </summary>
-    protected virtual IServiceProvider ServiceProvider { get; } = serviceProvider;
+    protected virtual ILifetimeScope Scope { get; } = scope;
     /// <summary>
     /// The logger used to log hook execution errors.
     /// </summary>
@@ -36,20 +37,55 @@ public class HookEngine(IServiceProvider serviceProvider, ILogger<IHookEngine> l
         // Clear existing cache to prevent duplicates if re-initialized.
         this.Subscribers.Clear();
 
-        // Open a temporary startup scope to resolve dependencies safely.
-        using IServiceScope scope = this.ServiceProvider.CreateScope();
-
         // Scan all assemblies currently loaded in the game process.
         // This finds every unique interface that inherits from IHookSubscriber.
-        IEnumerable<Type> hookInterfaceTypes = AppDomain.CurrentDomain.GetAssemblies()
-            .SelectMany(assembly => assembly.GetTypes())
-            .Where(type => type.IsInterface && typeof(IHookSubscriber).IsAssignableFrom(type) && type != typeof(IHookSubscriber));
+        // NOTE: We allow all assemblies to support third-party NuGet plugins, but filter out heavy system/framework DLLs.
+        IEnumerable<Type?> hookInterfaceTypes = AppDomain.CurrentDomain.GetAssemblies()
+            .Where(assembly =>
+            {
+                string? name = assembly.FullName;
+                if (string.IsNullOrEmpty(name))
+                {
+                    return false;
+                }
+
+                // Skip core system, runtime, framework, and engine-level dependencies.
+                return !name.StartsWith("System", StringComparison.OrdinalIgnoreCase) &&
+                       !name.StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase) &&
+                       !name.StartsWith("mscorlib", StringComparison.OrdinalIgnoreCase) &&
+                       !name.StartsWith("Netstandard", StringComparison.OrdinalIgnoreCase) &&
+                       !name.StartsWith("MonoGame", StringComparison.OrdinalIgnoreCase) &&
+                       !name.StartsWith("LiteNetLib", StringComparison.OrdinalIgnoreCase) &&
+                       !name.StartsWith("Autofac", StringComparison.OrdinalIgnoreCase);
+            })
+            .SelectMany(assembly =>
+            {
+                try
+                {
+                    // Attempt to load all types in the assembly.
+                    return assembly.GetTypes();
+                }
+                catch (System.Reflection.ReflectionTypeLoadException ex)
+                {
+                    // Safeguard: Third-party or unmanaged assemblies can occasionally throw type-load errors.
+                    // Returning only the successfully loaded types prevents the whole engine from crashing.
+                    return ex.Types.Where(t => t != null)!;
+                }
+            })
+            .Where(type => type is not null && type.IsInterface && typeof(IHookSubscriber).IsAssignableFrom(type) && type != typeof(IHookSubscriber));
 
         // Resolve and cache all implementations registered for each hook interface.
-        foreach (Type hookType in hookInterfaceTypes)
+        foreach (Type? hookType in hookInterfaceTypes)
         {
             // Resolve all implementations of the hook interface.
-            IEnumerable<object?> services = scope.ServiceProvider.GetServices(hookType);
+            Type enumerableType = typeof(IEnumerable<>).MakeGenericType(hookType ?? throw new InvalidOperationException("Hook type cannot be null."));
+
+            // Cast to non-generic IEnumerable first to avoid InvalidCastException, then stream to object?
+            if (this.Scope.Resolve(enumerableType) is not IEnumerable resolvedResult)
+            {
+                continue;
+            }
+            IEnumerable<object?> services = resolvedResult.Cast<object?>();
 
             // Filter out any invalid subscribers that do not implement the IHookSubscriber interface.
             List<IHookSubscriber> validSubscribers = [];
@@ -105,14 +141,15 @@ public class HookEngine(IServiceProvider serviceProvider, ILogger<IHookEngine> l
         }
 
         // Loop through each subscriber and execute the action.
-        foreach(THook hook in hooks.Cast<THook>())
+        for (int i = 0; i < hooks.Length; i++)
         {
+            THook hook = (THook)hooks[i];
             try
             {
                 // Attempt to execute the action.
                 action(hook);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 // Log the exception and throw it to the caller.
                 this.Logger.LogError(ex, "Failed to execute hook action for subscriber {HookType}.", hook.GetType().FullName);
@@ -131,8 +168,12 @@ public class HookEngine(IServiceProvider serviceProvider, ILogger<IHookEngine> l
         }
 
         // Loop through each subscriber and execute the action.
-        foreach (THook hook in hooks.Cast<THook>())
+        for (int i = 0; i < hooks.Length; i++)
         {
+            // Cooperatively honor cancellation tokens before invoking the next task block.
+            cancellationToken.ThrowIfCancellationRequested();
+
+            THook hook = (THook)hooks[i];
             try
             {
                 // Attempt to execute the action.
