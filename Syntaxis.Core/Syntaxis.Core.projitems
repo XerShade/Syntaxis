@@ -1,0 +1,27 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
+    <HasSharedItems>true</HasSharedItems>
+    <SharedGUID>11d4145f-272d-4191-9ba0-490c04fcc78b</SharedGUID>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration">
+    <Import_RootNamespace>Syntaxis.Core</Import_RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Enumerations\Platform.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\Attributes\HookDependenciesAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\Attributes\HookDescriptionAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\Attributes\HookLifetimeAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\Attributes\HookNameAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\Attributes\HookPlatformAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\Extensions\HookAttributeExtensions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\Extensions\HookDependencySorterExtensions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\HookDiscoveryAutofacModule.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\Filters\PlatformHookFilter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\HookEngine.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\Interfaces\IHookEngine.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\Interfaces\IHookFilter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\Interfaces\IHookSubscriber.cs" />
+  </ItemGroup>
+</Project>
