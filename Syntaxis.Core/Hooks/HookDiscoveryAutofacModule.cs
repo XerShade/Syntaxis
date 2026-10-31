@@ -27,6 +27,42 @@ public class HookDiscoveryAutofacModule : Autofac.Module
             .AsSelf()
             .SingleInstance();
 
+        // Discover hook filters and register them to the container.
+        this.DiscoverHookFilters(builder);
+
+        // Discover hooks and register them to the container.
+        this.DiscoverHooks(builder);
+    }
+
+    /// <summary>
+    /// Discovers all hook filters in the specified module assembly and registers them to the Autofac container builder.
+    /// </summary>
+    /// <param name="builder">The container builder to register the discovered hook filters to.</param>
+    protected virtual void DiscoverHookFilters(ContainerBuilder builder)
+    {
+        // Get valid hook concrete types using reflection.
+        List<Type> hookFilterTypes = [.. AppDomain.CurrentDomain.GetAssemblies()
+            .SelectMany(assembly => assembly.GetTypes())
+            .Where(t => typeof(IHookFilter).IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract)];
+
+        // Iterate over the sorted hook types and register them to Autofac.
+        foreach (Type type in hookFilterTypes)
+        {
+            // Register the concrete type and tie it to every hook interface it implements.
+            IRegistrationBuilder<object, ConcreteReflectionActivatorData, SingleRegistrationStyle> registration = builder.RegisterType(type)
+                .Keyed(HookAttributeExtensions.GetHookName(type), type)
+                .InstancePerLifetimeScope()
+                .AsImplementedInterfaces()
+                .AsSelf();
+        }
+    }
+
+    /// <summary>
+    /// Discovers all hooks in the specified module assembly and registers them to the Autofac container builder.
+    /// </summary>
+    /// <param name="builder">The container builder to register the discovered hooks to.</param>
+    protected virtual void DiscoverHooks(ContainerBuilder builder)
+    {
         // Get valid hook concrete types using reflection.
         List<Type> hookTypes = [.. AppDomain.CurrentDomain.GetAssemblies()
             .SelectMany(assembly => assembly.GetTypes())
