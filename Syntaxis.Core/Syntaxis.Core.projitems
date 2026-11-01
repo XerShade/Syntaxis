@@ -9,6 +9,10 @@
     <Import_RootNamespace>Syntaxis.Core</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Application\ApplicationBootstrapper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Application\Configuration\ApplicationConfigurationBuilder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Application\Configuration\ApplicationConfigurationSource.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Application\Configuration\Interfaces\IApplicationConfigurationBuilder.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Enumerations\Platform.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Hooks\Attributes\HookDependenciesAttribute.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Hooks\Attributes\HookDescriptionAttribute.cs" />
@@ -23,5 +27,13 @@
     <Compile Include="$(MSBuildThisFileDirectory)Hooks\Interfaces\IHookEngine.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Hooks\Interfaces\IHookFilter.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Hooks\Interfaces\IHookSubscriber.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\FileProviderService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\Helpers\EnumerableDirectoryContents.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\Interfaces\IFileProviderService.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)Assets\Configuration\appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 </Project>
