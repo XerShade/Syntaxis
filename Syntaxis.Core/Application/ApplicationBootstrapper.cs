@@ -1,9 +1,6 @@
 ﻿using Autofac;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Reoria.Client.Core.Screens;
-using Reoria.Client.Core.Services;
-using Reoria.Client.Core.Services.Interfaces;
 using Serilog;
 using Serilog.Core;
 using Serilog.Extensions.Logging;
@@ -11,7 +8,6 @@ using Syntaxis.Core.Application.Configuration;
 using Syntaxis.Core.Enumerations;
 using System.Diagnostics;
 using System.Reflection;
-using Screen = MonoGame.Extended.Screens.Screen;
 
 namespace Syntaxis.Core.Application;
 
@@ -212,37 +208,5 @@ public class ApplicationBootstrapper(Platform platform, string[] args) : IDispos
         _ = this.Builder.RegisterType<TGameService>()
             .As<TGameService>()
             .SingleInstance();
-
-        // Temporarily register game services.
-        this.RegisterServices();
-    }
-
-    /// <summary>
-    /// Register services temporarily.
-    /// </summary>
-    protected virtual void RegisterServices()
-    {
-        // Todo: None of this is going to remain here.
-        _ = this.Builder.RegisterType<GraphicsDeviceService>()
-            .As<IGraphicsDeviceService>()
-            .SingleInstance();
-        _ = this.Builder.RegisterType<ContentManagerService>()
-            .As<IContentManagerService>()
-            .SingleInstance();
-        _ = this.Builder.RegisterType<SpriteBatchService>()
-            .As<ISpriteBatchService>()
-            .SingleInstance();
-        _ = this.Builder.RegisterType<CameraService>()
-            .As<ICameraService>()
-            .SingleInstance();
-        _ = this.Builder.RegisterType<ScreenService>()
-            .As<IScreenService>()
-            .SingleInstance();
-        _ = this.Builder.RegisterType<MainMenuScreen>()
-            .As<Screen>()
-            .InstancePerLifetimeScope();
-        _ = this.Builder.RegisterType<InGameScreen>()
-            .As<Screen>()
-            .InstancePerLifetimeScope();
     }
 }

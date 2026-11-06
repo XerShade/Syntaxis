@@ -1,0 +1,45 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
+    <HasSharedItems>true</HasSharedItems>
+    <SharedGUID>e586f269-bdee-4c69-b8b2-e5cba4a66809</SharedGUID>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration">
+    <Import_RootNamespace>Syntaxis.MonoGame</Import_RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Contexts\RenderContext.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)GlobalUsings.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGameDeactivatedHook.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGameDisposeHook.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGameEndRunHook.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGameBeginRunHook.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGameConstructedHook.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGameExitingHook.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGameInitializeHook.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGameUnloadContentHook.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGameLoadContentHook.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGamePostRenderHook.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGamePreRenderHook.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGameRenderHook.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGameUpdateHook.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGameActivatedHook.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Modules\SyntaxisMonoGameModule.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Screens\Attributes\DefaultScreenAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Screens\InGameScreen.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Screens\Interfaces\IScreenServiceHelper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Screens\MainMenuScreen.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\CameraService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\ContentManagerService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\GraphicsDeviceService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\Interfaces\ICameraService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\Interfaces\IContentManagerService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\Interfaces\IGraphicsDeviceService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\Interfaces\IScreenService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\Interfaces\ISpriteBatchService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\ScreenService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\SpriteBatchService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)SyntaxisMonoGame.cs" />
+  </ItemGroup>
+</Project>
