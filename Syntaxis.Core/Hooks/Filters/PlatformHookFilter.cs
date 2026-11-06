@@ -11,7 +11,7 @@ namespace Syntaxis.Core.Hooks.Filters;
 public class PlatformHookFilter(Platform currentPlatform) : IHookFilter
 {
     /// <inheritdoc />
-    public bool IsValid(IHookSubscriber subscriber)
+    public bool IsValid(IHookSubscriber subscriber) =>
         // Call the extension method to get the supported platform(s), and compare it with the specified platform.
-        => subscriber.GetHookPlatform().HasFlag(currentPlatform);
+        subscriber.GetHookPlatform().Matches(currentPlatform);
 }
