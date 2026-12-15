@@ -31,6 +31,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)Services\Helpers\EnumerableDirectoryContents.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Services\Interfaces\IFileProviderService.cs" />
   </ItemGroup>
+  <!-- Desktop / Server / Non-Android -->
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)Assets\Configuration\appsettings.logging.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -38,5 +39,14 @@
     <None Include="$(MSBuildThisFileDirectory)Assets\Configuration\appsettings.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+  </ItemGroup>
+  <!-- Android APK Packaging -->
+  <ItemGroup Condition="'$(UsingAndroidNETSdk)' == 'true'">
+    <AndroidAsset Include="$(MSBuildThisFileDirectory)Assets\Configuration\appsettings.logging.json">
+      <Link>Assets\Configuration\appsettings.logging.json</Link>
+    </AndroidAsset>
+    <AndroidAsset Include="$(MSBuildThisFileDirectory)Assets\Configuration\appsettings.json">
+      <Link>Assets\Configuration\appsettings.json</Link>
+    </AndroidAsset>
   </ItemGroup>
 </Project>
