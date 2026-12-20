@@ -128,8 +128,8 @@ public class ApplicationBootstrapper(Platform platform, string[] args) : IDispos
         ApplicationConfigurationBuilder builder = new();
 
         // Add the default configuration sources.
-        _ = builder.AddConfigurationSource("appsettings.json", false, true);
-        _ = builder.AddConfigurationSource("appsettings.logging.json", true, true);
+        _ = builder.AddConfigurationSource("appsettings.json", this.Platform == Platform.Android, this.Platform != Platform.Android);
+        _ = builder.AddConfigurationSource("appsettings.logging.json", true, this.Platform != Platform.Android);
 
         // Invoke the OnCreateConfiguration event.
         this.OnCreateConfiguration?.Invoke(builder);
