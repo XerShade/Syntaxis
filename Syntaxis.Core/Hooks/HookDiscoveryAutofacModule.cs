@@ -3,6 +3,7 @@ using Autofac.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Syntaxis.Core.Hooks.Extensions;
 using Syntaxis.Core.Hooks.Interfaces;
+using System.Reflection;
 
 namespace Syntaxis.Core.Hooks;
 
@@ -40,10 +41,15 @@ public class HookDiscoveryAutofacModule : Autofac.Module
     /// <param name="builder">The container builder to register the discovered hook filters to.</param>
     protected virtual void DiscoverHookFilters(ContainerBuilder builder)
     {
-        // Get valid hook concrete types using reflection.
+        // Get valid hook filter concrete types using reflection.
+        string filterAssemblyName = typeof(IHookFilter).Assembly.GetName().Name!;
         List<Type> hookFilterTypes = [.. AppDomain.CurrentDomain.GetAssemblies()
-            .SelectMany(assembly => assembly.GetTypes())
+            .Where(a => !a.IsDynamic &&
+                        (a == typeof(IHookFilter).Assembly ||
+                         a.GetReferencedAssemblies().Any(r => r.Name == filterAssemblyName)))
+            .SelectMany(GetLoadableTypes)
             .Where(t => typeof(IHookFilter).IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract)];
+
 
         // Iterate over the sorted hook types and register them to Autofac.
         foreach (Type type in hookFilterTypes)
@@ -64,8 +70,12 @@ public class HookDiscoveryAutofacModule : Autofac.Module
     protected virtual void DiscoverHooks(ContainerBuilder builder)
     {
         // Get valid hook concrete types using reflection.
+        string hookAssemblyName = typeof(IHookSubscriber).Assembly.GetName().Name!;
         List<Type> hookTypes = [.. AppDomain.CurrentDomain.GetAssemblies()
-            .SelectMany(assembly => assembly.GetTypes())
+            .Where(a => !a.IsDynamic &&
+                        (a == typeof(IHookSubscriber).Assembly ||
+                         a.GetReferencedAssemblies().Any(r => r.Name == hookAssemblyName)))
+            .SelectMany(GetLoadableTypes)
             .Where(t => typeof(IHookSubscriber).IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract)];
 
         // Sort the hook types according to their internal dependencies.
@@ -97,4 +107,17 @@ public class HookDiscoveryAutofacModule : Autofac.Module
             }
         }
     }
+
+    private static IEnumerable<Type> GetLoadableTypes(Assembly assembly)
+    {
+        try
+        {
+            return assembly.GetTypes();
+        }
+        catch (ReflectionTypeLoadException ex)
+        {
+            return ex.Types.Where(t => t is not null)!;
+        }
+    }
+
 }
