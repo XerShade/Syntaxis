@@ -2,7 +2,7 @@
 
 namespace Syntaxis.MonoGame.Services.Interfaces;
 
-public interface IScreenService : IMonoGameConstructedHook, IMonoGameInitializeHook, IMonoGameUpdateHook
+public interface IScreenService : IMonoGameConstructedHook, IMonoGameInitializeHook
 {
     void ChangeScreen<TScreen>() where TScreen : Screen;
 }

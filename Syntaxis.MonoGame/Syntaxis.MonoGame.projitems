@@ -12,6 +12,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)Contexts\RenderContext.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)GlobalUsings.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Hooks\MonoGameHooks.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\ScreenServiceHooks.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Modules\SyntaxisMonoGameModule.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Screens\Attributes\DefaultScreenAttribute.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Screens\InGameScreen.cs" />
