@@ -11,20 +11,7 @@
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)Contexts\RenderContext.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)GlobalUsings.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGameDeactivatedHook.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGameDisposeHook.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGameEndRunHook.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGameBeginRunHook.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGameConstructedHook.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGameExitingHook.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGameInitializeHook.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGameUnloadContentHook.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGameLoadContentHook.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGamePostRenderHook.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGamePreRenderHook.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGameRenderHook.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGameUpdateHook.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Hooks\IMonoGameActivatedHook.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Hooks\MonoGameHooks.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Modules\SyntaxisMonoGameModule.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Screens\Attributes\DefaultScreenAttribute.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Screens\InGameScreen.cs" />
