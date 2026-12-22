@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework;
+﻿using Autofac.Features.Indexed;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended.Screens;
 using Syntaxis.Core.Hooks.Interfaces;
@@ -9,10 +10,10 @@ using Syntaxis.MonoGame.Services.Interfaces;
 
 namespace Syntaxis.MonoGame.Services;
 
-public class ScreenService(IHookEngine hookEngine, Screen[] screens) : IScreenService
+public class ScreenService(IHookEngine hookEngine, IIndex<Type, Func<Screen>> screenFactories) : IScreenService
 {
     protected virtual IHookEngine HookEngine { get; init; } = hookEngine;
-    protected virtual Screen[] Screens { get; set; } = screens;
+    protected virtual IIndex<Type, Func<Screen>> ScreenFactories { get; init; } = screenFactories;
     protected virtual ScreenManager ScreenManager { get; set; } = default!;
 
     public void OnMonoGameConstructed(XnaGame game, GraphicsDeviceManager graphicsDeviceManager)
@@ -26,19 +27,33 @@ public class ScreenService(IHookEngine hookEngine, Screen[] screens) : IScreenSe
             hook.OnScrenServiceConstructed(this));
     }
 
-    public void OnMonoGameInitialize(GraphicsDevice graphicsDevice)
+    protected virtual Screen ResolveScreen(Type key, string notFoundMessage)
     {
-        // Iterate over the screens and attach the service to them.
-        foreach(IScreenServiceHelper screen in this.Screens.OfType<IScreenServiceHelper>())
+        // Attempt to retrieve the screen factory for the specified key.
+        if (!this.ScreenFactories.TryGetValue(key, out Func<Screen>? factory))
         {
-            // Attach the service to the screen.
-            screen.AttachService(this);
+            // If no factory is found for the specified key, throw an exception with the provided message.
+            throw new InvalidOperationException(notFoundMessage);
         }
 
-        // Now we want to get the default screen and set it as the active screen
-        Screen defaultScreen = this.Screens.FirstOrDefault(screen =>
-            screen is not null && Attribute.IsDefined(screen.GetType(), typeof(DefaultScreenAttribute)))
-            ?? throw new InvalidOperationException("No default screen found.");
+        // Create a new instance of the screen using the factory.
+        Screen targetScreen = factory();
+
+        // If the resolved screen implements IScreenServiceHelper, attach this ScreenService instance to it.
+        if (targetScreen is IScreenServiceHelper helper)
+        {
+            // Attach this ScreenService instance to the screen for further interactions.
+            helper.AttachService(this);
+        }
+
+        // Return the resolved screen instance to the caller.
+        return targetScreen;
+    }
+
+    public void OnMonoGameInitialize(GraphicsDevice graphicsDevice)
+    {
+        // Resolve the screen registered under DefaultScreenAttribute.
+        Screen defaultScreen = this.ResolveScreen(typeof(DefaultScreenAttribute), "No default screen found.");
 
         // Set the default screen.
         this.ScreenManager.ShowScreen(defaultScreen);
@@ -54,10 +69,17 @@ public class ScreenService(IHookEngine hookEngine, Screen[] screens) : IScreenSe
         if (!this.ScreenManager.IsEnabled)
         { return; }
 
-        // Find the target screen of type TScreen from the available screens.
-        Screen targetScreen = this.Screens.FirstOrDefault(screen =>
-            screen is not null && screen.GetType() == typeof(TScreen))
-            ?? throw new InvalidOperationException($"No screen of type {typeof(TScreen).Name} found.");
+        // Check if the active screen is already of type TScreen before allocating a new instance.
+        if (this.ScreenManager.ActiveScreen is TScreen currentScreen)
+        {
+            // Invoke the hook to notify subscribers that the screen change failed due to the target screen already being active.
+            this.HookEngine.Execute<IScrenServiceChangeScreenFailHook>(hook =>
+                hook.OnScrenServiceChangeScreenFail(this, currentScreen));
+            return;
+        }
+
+        // Resolve a fresh instance of the target screen.
+        Screen targetScreen = this.ResolveScreen(typeof(TScreen), $"No screen of type {typeof(TScreen).Name} found.");
 
         // Invoke the hook to notify subscribers that a screen change is being attempted.
         this.HookEngine.Execute<IScrenServiceChangeScreenHook>(hook =>
@@ -66,22 +88,12 @@ public class ScreenService(IHookEngine hookEngine, Screen[] screens) : IScreenSe
         // Disable the ScreenManager to prevent updates during the screen change process.
         this.ScreenManager.IsEnabled = false;
 
-        // Check if the target screen is different from the currently active screen.
-        if (this.ScreenManager.ActiveScreen != targetScreen)
-        {
-            // Change the active screen to the target screen.
-            this.ScreenManager.ShowScreen(targetScreen);
+        // Replace the active screen with the target screen.
+        this.ScreenManager.ReplaceScreen(targetScreen);
 
-            // Invoke the hook to notify subscribers that the screen change was successful.
-            this.HookEngine.Execute<IScrenServiceChangeScreenSuccessHook>(hook =>
-                hook.OnScrenServiceChangeScreenSuccess(this, targetScreen));
-        }
-        else
-        {
-            // Invoke the hook to notify subscribers that the screen change failed.
-            this.HookEngine.Execute<IScrenServiceChangeScreenFailHook>(hook =>
-                hook.OnScrenServiceChangeScreenFail(this, targetScreen));
-        }
+        // Invoke the hook to notify subscribers that the screen change was successful.
+        this.HookEngine.Execute<IScrenServiceChangeScreenSuccessHook>(hook =>
+            hook.OnScrenServiceChangeScreenSuccess(this, targetScreen));
 
         // Re-enable the ScreenManager after the screen change process is complete.
         this.ScreenManager.IsEnabled = true;

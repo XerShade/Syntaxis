@@ -42,14 +42,11 @@ public class HookDiscoveryAutofacModule : Autofac.Module
     protected virtual void DiscoverHookFilters(ContainerBuilder builder)
     {
         // Get valid hook filter concrete types using reflection.
-        string filterAssemblyName = typeof(IHookFilter).Assembly.GetName().Name!;
-        List<Type> hookFilterTypes = [.. AppDomain.CurrentDomain.GetAssemblies()
-            .Where(a => !a.IsDynamic &&
-                        (a == typeof(IHookFilter).Assembly ||
-                         a.GetReferencedAssemblies().Any(r => r.Name == filterAssemblyName)))
+        Assembly filterAssembly = typeof(IHookFilter).Assembly;
+        string filterAssemblyName = filterAssembly.GetName().Name!;
+        List<Type> hookFilterTypes = [.. GetCandidateAssemblies(filterAssembly, filterAssemblyName)
             .SelectMany(GetLoadableTypes)
             .Where(t => typeof(IHookFilter).IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract)];
-
 
         // Iterate over the sorted hook types and register them to Autofac.
         foreach (Type type in hookFilterTypes)
@@ -70,11 +67,9 @@ public class HookDiscoveryAutofacModule : Autofac.Module
     protected virtual void DiscoverHooks(ContainerBuilder builder)
     {
         // Get valid hook concrete types using reflection.
-        string hookAssemblyName = typeof(IHookSubscriber).Assembly.GetName().Name!;
-        List<Type> hookTypes = [.. AppDomain.CurrentDomain.GetAssemblies()
-            .Where(a => !a.IsDynamic &&
-                        (a == typeof(IHookSubscriber).Assembly ||
-                         a.GetReferencedAssemblies().Any(r => r.Name == hookAssemblyName)))
+        Assembly hookAssembly = typeof(IHookSubscriber).Assembly;
+        string hookAssemblyName = hookAssembly.GetName().Name!;
+        List<Type> hookTypes = [.. GetCandidateAssemblies(hookAssembly, hookAssemblyName)
             .SelectMany(GetLoadableTypes)
             .Where(t => typeof(IHookSubscriber).IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract)];
 
@@ -108,6 +103,33 @@ public class HookDiscoveryAutofacModule : Autofac.Module
         }
     }
 
+    private static IEnumerable<Assembly> GetCandidateAssemblies(Assembly targetAssembly, string targetAssemblyName)
+    {
+        HashSet<Assembly> loaded = [.. AppDomain.CurrentDomain.GetAssemblies(), targetAssembly, Assembly.GetExecutingAssembly()];
+
+        return loaded.Where(a =>
+        {
+            if (a.IsDynamic)
+            {
+                return false;
+            }
+
+            if (a == targetAssembly)
+            {
+                return true;
+            }
+
+            try
+            {
+                return a.GetReferencedAssemblies().Any(r => r.Name == targetAssemblyName);
+            }
+            catch
+            {
+                return false;
+            }
+        });
+    }
+
     private static IEnumerable<Type> GetLoadableTypes(Assembly assembly)
     {
         try
@@ -119,5 +141,4 @@ public class HookDiscoveryAutofacModule : Autofac.Module
             return ex.Types.Where(t => t is not null)!;
         }
     }
-
 }
