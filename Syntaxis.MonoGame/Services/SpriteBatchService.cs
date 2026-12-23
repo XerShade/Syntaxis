@@ -21,7 +21,7 @@ public class SpriteBatchService(IGraphicsDeviceService graphicsDeviceService, IC
 
     public void OnMonoGamePreRender(RenderContext context) 
         => this.Batch.Begin(
-            transformMatrix: this.CameraService.Camera.GetViewMatrix(),
+            transformMatrix: this.CameraService.GetViewMatrix(),
             samplerState: SamplerState.PointWrap,
             sortMode: SpriteSortMode.Deferred
             );

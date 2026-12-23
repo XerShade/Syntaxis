@@ -1,19 +1,20 @@
 ﻿using Microsoft.Xna.Framework;
-using MonoGame.Extended;
-using Syntaxis.MonoGame.Hooks;
 
 namespace Syntaxis.MonoGame.Services.Interfaces;
 
-public interface ICameraService : IMonoGameInitializeHook, IMonoGameLoadContentHook, IMonoGameUpdateHook
+/// <summary>
+/// Defines a contract for a camera service that provides access to the camera view matrix and initialization state.
+/// </summary>
+public interface ICameraService
 {
-    OrthographicCamera Camera { get; }
-    bool IsInitialized { get; }
+    /// <summary>
+    /// Gets a value indicating whether the camera is initialized.
+    /// </summary>
+    bool IsCameraInitialized { get; }
 
-    /**
-     * Temporary Camera Functions
-     */
-    void MoveCamera(Vector2 position);
-    void RotateCamera(float rotation);
-    void ScaleCamera(float scale);
-    void Reset();
+    /// <summary>
+    /// Gets the camera view matrix.
+    /// </summary>
+    /// <returns>The camera view matrix, or the identity matrix when the camera cannot be initialized.</returns>
+    Matrix GetViewMatrix();
 }

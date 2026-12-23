@@ -30,43 +30,6 @@ public class InGameScreen(IGraphicsDeviceService graphicsDeviceService,
         {
             this.ScreenService.ChangeScreen<MainMenuScreen>();
         }
-
-        if (Keyboard.GetState().IsKeyDown(Keys.W))
-        {
-            this.Camera.MoveCamera(new Vector2(0, -1));
-        }
-        if (Keyboard.GetState().IsKeyDown(Keys.S))
-        {
-            this.Camera.MoveCamera(new Vector2(0, 1));
-        }
-        if (Keyboard.GetState().IsKeyDown(Keys.A))
-        {
-            this.Camera.MoveCamera(new Vector2(-1, 0));
-        }
-        if (Keyboard.GetState().IsKeyDown(Keys.D))
-        {
-            this.Camera.MoveCamera(new Vector2(1, 0));
-        }
-        if (Keyboard.GetState().IsKeyDown(Keys.Q))
-        {
-            this.Camera.RotateCamera(-1f);
-        }
-        if (Keyboard.GetState().IsKeyDown(Keys.E))
-        {
-            this.Camera.RotateCamera(1f);
-        }
-        if (Keyboard.GetState().IsKeyDown(Keys.Z))
-        {
-            this.Camera.ScaleCamera(-1f);
-        }
-        if (Keyboard.GetState().IsKeyDown(Keys.C))
-        {
-            this.Camera.ScaleCamera(1f);
-        }
-        if (Keyboard.GetState().IsKeyDown(Keys.X))
-        {
-            this.Camera.Reset();
-        }
     }
 
     public override void Draw(GameTime gameTime)
