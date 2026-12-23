@@ -1,10 +1,8 @@
 ﻿using Gum;
-using Gum.Forms.Controls;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Syntaxis.MonoGame.Gum.Services.Interfaces;
 using Syntaxis.MonoGame.Hooks;
-using Button = Gum.Forms.Controls.Button;
 
 namespace Syntaxis.MonoGame.Gum.Services;
 
@@ -34,22 +32,6 @@ public class SyntaxisGumService : ISyntaxisGumService, IMonoGameInitializeHook, 
         // Match Gum's coordinate space to the current screen/viewport resolution
         this.GumInstance.CanvasWidth = graphicsDevice.Viewport.Width;
         this.GumInstance.CanvasHeight = graphicsDevice.Viewport.Height;
-
-        // --- Temporary Test UI Setup ---
-        // Create a sample button and attach it directly to Gum's root container
-        Button button = new();
-        button.AddToRoot();
-        button.X = 50;
-        button.Y = 50;
-        button.Text = "Hello MonoGame.Extended!";
-
-        // Track clicks locally to verify UI input handling and event wiring
-        int clickCount = 0;
-        button.Click += (_, _) =>
-        {
-            clickCount++;
-            button.Text = $"Clicked {clickCount} times";
-        };
     }
 
     /// <inheritdoc />
